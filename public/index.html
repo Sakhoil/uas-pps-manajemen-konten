@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Konten - Penjadwalan & Caption</title>
+  <style>
+    :root {
+      --biru-utama: #1d4ed8;
+      --biru-gelap: #1e3a8a;
+      --biru-muda: #eff6ff;
+      --garis: #dbe3f0;
+      --latar: #f4f7fb;
+      --kartu: #ffffff;
+      --teks: #1e293b;
+      --redup: #475569;
+      --merah: #b91c1c;
+      --merah-muda: #fef2f2;
+      --hijau: #166534;
+      --hijau-muda: #f0fdf4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: var(--latar);
+      color: var(--teks);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--biru-gelap);
+      color: #ffffff;
+      padding: 16px 24px;
+      border-bottom: 3px solid var(--biru-utama);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: #dbeafe;
+    }
+
+    main {
+      max-width: 1240px;
+      margin: 20px auto;
+      padding: 0 16px 32px;
+    }
+
+    .pesan {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      border: 1px solid transparent;
+    }
+
+    .pesan.sukses {
+      display: block;
+      background: var(--hijau-muda);
+      color: var(--hijau);
+      border-color: #bbf7d0;
+    }
+
+    .pesan.galat {
+      display: block;
+      background: var(--merah-muda);
+      color: var(--merah);
+      border-color: #fecaca;
+    }
+
+    .tata-letak {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .tata-letak {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: var(--biru-gelap);
+      border-bottom: 1px solid var(--garis);
+      padding-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--teks);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--teks);
+      margin-bottom: 10px;
+    }
+
+    textarea {
+      min-height: 105px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--biru-utama);
+    }
+
+    .baris-dua {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .info-caption {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--redup);
+      margin: -6px 0 10px;
+    }
+
+    .tombol-grup {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+
+    .btn-utama {
+      background: var(--biru-utama);
+      color: #ffffff;
+    }
+
+    .btn-utama:hover {
+      background: var(--biru-gelap);
+    }
+
+    .btn-sekunder {
+      background: var(--biru-muda);
+      color: var(--biru-gelap);
+      border-color: #bfdbfe;
+    }
+
+    .btn-hapus {
+      background: var(--merah-muda);
+      color: var(--merah);
+      border-color: #fecaca;
+    }
+
+    .btn-kecil {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+
+    .filter-bar input,
+    .filter-bar select {
+      margin-bottom: 0;
+    }
+
+    .pembungkus-tabel {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--garis);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--biru-muda);
+      color: var(--biru-gelap);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .label-status {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--biru-muda);
+      color: var(--biru-gelap);
+      white-space: nowrap;
+    }
+
+    .teks-caption {
+      max-width: 260px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--redup);
+    }
+
+    .kosong {
+      text-align: center;
+      color: var(--redup);
+      padding: 20px;
+    }
+
+    .catatan-kecil {
+      font-size: 12px;
+      color: var(--redup);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sistem Manajemen Konten</h1>
+    <p>Modul 4.3 Manajemen Penjadwalan Konten dan 4.4 Penulisan Caption Konten</p>
+  </header>
+
+  <main>
+    <div id="kotakPesan" class="pesan" role="status" aria-live="polite"></div>
+
+    <div class="tata-letak">
+      <section>
+        <div class="panel">
+          <h2 id="judulFormTugas">Tambah Jadwal & Caption Konten</h2>
+          <form id="formTugas">
+            <input type="hidden" id="tugasId">
+
+            <label for="kampanyeId">Kampanye</label>
+            <select id="kampanyeId">
+              <option value="">Tanpa kampanye</option>
+            </select>
+
+            <label for="judulKonten">Judul Konten *</label>
+            <input type="text" id="judulKonten" placeholder="Contoh: Poster Jadwal Webinar" required>
+
+            <div class="baris-dua">
+              <div>
+                <label for="platform">Platform</label>
+                <select id="platform">
+                  <option value="Instagram">Instagram</option>
+                  <option value="TikTok">TikTok</option>
+                  <option value="LinkedIn">LinkedIn</option>
+                  <option value="YouTube">YouTube</option>
+                  <option value="X">X</option>
+                </select>
+              </div>
+              <div>
+                <label for="status">Status</label>
+                <select id="status">
+                  <option value="To Do">To Do</option>
+                  <option value="Dikerjakan">Dikerjakan</option>
+                  <option value="Menunggu disetujui">Menunggu disetujui</option>
+                  <option value="Revisi">Revisi</option>
+                  <option value="Disetujui">Disetujui</option>
+                </select>
+              </div>
+            </div>
+
+            <label for="tanggalPublikasi">Tanggal & Jam Publikasi (WIB) *</label>
+            <input type="datetime-local" id="tanggalPublikasi" required>
+
+            <label for="caption">Caption Konten</label>
+            <textarea id="caption" placeholder="Tulis draf caption konten di sini..."></textarea>
+            <div class="info-caption">
+              <span id="hitungKarakter">0 karakter</span>
+              <span id="hitungKata">0 kata</span>
+            </div>
+
+            <div class="tombol-grup">
+              <button type="submit" class="btn-utama" id="tombolSimpan">Simpan Jadwal</button>
+              <button type="button" class="btn-sekunder" id="tombolBatal" style="display:none;">Batal Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2>Tambah Kampanye Baru</h2>
+          <form id="formKampanye">
+            <label for="namaKampanye">Nama Kampanye *</label>
+            <input type="text" id="namaKampanye" placeholder="Contoh: Promo Semester Genap" required>
+
+            <label for="deskripsiKampanye">Deskripsi</label>
+            <input type="text" id="deskripsiKampanye" placeholder="Ringkasan tujuan kampanye">
+
+            <div class="baris-dua">
+              <div>
+                <label for="tanggalMulai">Tanggal Mulai</label>
+                <input type="date" id="tanggalMulai">
+              </div>
+              <div>
+                <label for="tanggalSelesai">Tanggal Selesai</label>
+                <input type="date" id="tanggalSelesai">
+              </div>
+            </div>
+
+            <button type="submit" class="btn-sekunder">Simpan Kampanye</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Daftar Jadwal Publikasi</h2>
+
+        <div class="filter-bar">
+          <div>
+            <label for="filterStatus">Filter Status</label>
+            <select id="filterStatus">
+              <option value="">Semua status</option>
+              <option value="To Do">To Do</option>
+              <option value="Dikerjakan">Dikerjakan</option>
+              <option value="Menunggu disetujui">Menunggu disetujui</option>
+              <option value="Revisi">Revisi</option>
+              <option value="Disetujui">Disetujui</option>
+            </select>
+          </div>
+          <div>
+            <label for="filterKampanye">Filter Kampanye</label>
+            <select id="filterKampanye">
+              <option value="">Semua kampanye</option>
+            </select>
+          </div>
+          <button type="button" class="btn-sekunder" id="tombolMuatUlang">Muat Ulang</button>
+        </div>
+
+        <div class="pembungkus-tabel">
+          <table>
+            <thead>
+              <tr>
+                <th>Jadwal (WIB)</th>
+                <th>Judul & Kampanye</th>
+                <th>Platform</th>
+                <th>Caption</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="isiTabel">
+              <tr>
+                <td colspan="6" class="kosong">Memuat data jadwal...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const kotakPesan = document.getElementById('kotakPesan');
+    const formTugas = document.getElementById('formTugas');
+    const judulFormTugas = document.getElementById('judulFormTugas');
+    const inputTugasId = document.getElementById('tugasId');
+    const selectKampanye = document.getElementById('kampanyeId');
+    const inputJudul = document.getElementById('judulKonten');
+    const selectPlatform = document.getElementById('platform');
+    const selectStatus = document.getElementById('status');
+    const inputTanggal = document.getElementById('tanggalPublikasi');
+    const inputCaption = document.getElementById('caption');
+    const hitungKarakter = document.getElementById('hitungKarakter');
+    const hitungKata = document.getElementById('hitungKata');
+    const tombolSimpan = document.getElementById('tombolSimpan');
+    const tombolBatal = document.getElementById('tombolBatal');
+
+    const formKampanye = document.getElementById('formKampanye');
+    const filterStatus = document.getElementById('filterStatus');
+    const filterKampanye = document.getElementById('filterKampanye');
+    const tombolMuatUlang = document.getElementById('tombolMuatUlang');
+    const isiTabel = document.getElementById('isiTabel');
+
+    let daftarTugasAktif = [];
+
+    function tampilkanPesan(teks, jenis = 'sukses') {
+      kotakPesan.textContent = teks;
+      kotakPesan.className = `pesan ${jenis}`;
+    }
+
+    function escapeHtml(nilai) {
+      const peta = {
+        '\u0026': '\u0026amp;',
+        '\u003c': '\u0026lt;',
+        '\u003e': '\u0026gt;',
+        '\u0022': '\u0026quot;',
+        '\u0027': '\u0026#39;'
+      };
+      return String(nilai ?? '').replace(/[\u0026\u003c\u003e\u0022\u0027]/g, (c) => peta[c]);
+    }
+
+    function perbaruiHitunganCaption() {
+      const teks = inputCaption.value;
+      const jumlahKata = teks.trim() ? teks.trim().split(/\s+/).length : 0;
+      hitungKarakter.textContent = `${teks.length} karakter`;
+      hitungKata.textContent = `${jumlahKata} kata`;
+    }
+
+    function keFormatInputDatetime(nilaiDb) {
+      if (!nilaiDb) return '';
+      return String(nilaiDb).replace(' ', 'T').slice(0, 16);
+    }
+
+    function keFormatDbDatetime(nilaiInput) {
+      if (!nilaiInput) return '';
+      const bersih = nilaiInput.trim().replace('T', ' ');
+      return bersih.length === 16 ? `${bersih}:00` : bersih;
+    }
+
+    function resetFormTugas() {
+      inputTugasId.value = '';
+      formTugas.reset();
+      judulFormTugas.textContent = 'Tambah Jadwal & Caption Konten';
+      tombolSimpan.textContent = 'Simpan Jadwal';
+      tombolBatal.style.display = 'none';
+      perbaruiHitunganCaption();
+    }
+
+    async function muatKampanye() {
+      const res = await fetch('/api/kampanye');
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.pesan || 'Gagal memuat daftar kampanye.');
+      }
+
+      const pilihanForm = selectKampanye.value;
+      const pilihanFilter = filterKampanye.value;
+
+      selectKampanye.innerHTML = '<option value="">Tanpa kampanye</option>';
+      filterKampanye.innerHTML = '<option value="">Semua kampanye</option>';
+
+      data.forEach((item) => {
+        const opsi1 = document.createElement('option');
+        opsi1.value = item.id;
+        opsi1.textContent = item.nama_kampanye;
+        selectKampanye.appendChild(opsi1);
+
+        const opsi2 = document.createElement('option');
+        opsi2.value = item.id;
+        opsi2.textContent = item.nama_kampanye;
+        filterKampanye.appendChild(opsi2);
+      });
+
+      selectKampanye.value = pilihanForm;
+      filterKampanye.value = pilihanFilter;
+    }
+
+    async function muatTugas() {
+      const params = new URLSearchParams();
+      if (filterStatus.value) params.set('status', filterStatus.value);
+      if (filterKampanye.value) params.set('kampanye_id', filterKampanye.value);
+
+      const url = params.toString() ? `/api/tugas?${params.toString()}` : '/api/tugas';
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.pesan || 'Gagal memuat jadwal konten.');
+      }
+
+      daftarTugasAktif = data;
+
+      if (!data.length) {
+        isiTabel.innerHTML = '<tr><td colspan="6" class="kosong">Belum ada jadwal konten untuk filter ini.</td></tr>';
+        return;
+      }
+
+      isiTabel.innerHTML = data.map((row) => `
+        <tr>
+          <td>${escapeHtml(row.tanggal_publikasi)}</td>
+          <td>
+            <strong>${escapeHtml(row.judul_konten)}</strong><br>
+            <span class="catatan-kecil">${escapeHtml(row.nama_kampanye || 'Tanpa kampanye')}</span>
+          </td>
+          <td>${escapeHtml(row.platform)}</td>
+          <td class="teks-caption">${escapeHtml(row.caption || '-')}</td>
+          <td><span class="label-status">${escapeHtml(row.status)}</span></td>
+          <td>
+            <div class="tombol-grup">
+              <button type="button" class="btn-sekunder btn-kecil" data-aksi="edit" data-id="${row.id}">Edit</button>
+              <button type="button" class="btn-sekunder btn-kecil" data-aksi="salin" data-id="${row.id}">Salin Caption</button>
+              <button type="button" class="btn-hapus btn-kecil" data-aksi="hapus" data-id="${row.id}">Hapus</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    formTugas.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const id = inputTugasId.value;
+      const payload = {
+        kampanye_id: selectKampanye.value ? Number(selectKampanye.value) : null,
+        judul_konten: inputJudul.value.trim(),
+        platform: selectPlatform.value,
+        status: selectStatus.value,
+        tanggal_publikasi: keFormatDbDatetime(inputTanggal.value),
+        caption: inputCaption.value.trim() || null
+      };
+
+      try {
+        const url = id ? `/api/tugas/${id}` : '/api/penambahan-jadwal-publikasi';
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.pesan || 'Gagal menyimpan jadwal.');
+        }
+        tampilkanPesan(data.pesan || 'Data berhasil disimpan.', 'sukses');
+        resetFormTugas();
+        await muatTugas();
+      } catch (err) {
+        tampilkanPesan(err.message, 'galat');
+      }
+    });
+
+    formKampanye.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const payload = {
+        nama_kampanye: document.getElementById('namaKampanye').value.trim(),
+        deskripsi: document.getElementById('deskripsiKampanye').value.trim() || null,
+        tanggal_mulai: document.getElementById('tanggalMulai').value || null,
+        tanggal_selesai: document.getElementById('tanggalSelesai').value || null
+      };
+
+      try {
+        const res = await fetch('/api/kampanye', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.pesan || 'Gagal menambahkan kampanye.');
+        }
+        tampilkanPesan(data.pesan || 'Kampanye ditambahkan.', 'sukses');
+        formKampanye.reset();
+        await muatKampanye();
+      } catch (err) {
+        tampilkanPesan(err.message, 'galat');
+      }
+    });
+
+    isiTabel.addEventListener('click', async (event) => {
+      const tombol = event.target.closest('button[data-aksi]');
+      if (!tombol) return;
+
+      const aksi = tombol.dataset.aksi;
+      const id = Number(tombol.dataset.id);
+      const item = daftarTugasAktif.find((t) => t.id === id);
+      if (!item) return;
+
+      if (aksi === 'edit') {
+        inputTugasId.value = item.id;
+        selectKampanye.value = item.kampanye_id ? String(item.kampanye_id) : '';
+        inputJudul.value = item.judul_konten;
+        selectPlatform.value = item.platform;
+        selectStatus.value = item.status;
+        inputTanggal.value = keFormatInputDatetime(item.tanggal_publikasi);
+        inputCaption.value = item.caption || '';
+        judulFormTugas.textContent = `Edit Jadwal #${item.id}`;
+        tombolSimpan.textContent = 'Perbarui Jadwal';
+        tombolBatal.style.display = 'inline-block';
+        perbaruiHitunganCaption();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (aksi === 'salin') {
+        if (!item.caption) {
+          tampilkanPesan('Konten ini belum memiliki caption.', 'galat');
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(item.caption);
+          tampilkanPesan(`Caption "${item.judul_konten}" disalin.`, 'sukses');
+        } catch {
+          tampilkanPesan('Browser menolak akses papan klip.', 'galat');
+        }
+      } else if (aksi === 'hapus') {
+        const yakin = window.confirm(`Hapus permanen "${item.judul_konten}"?`);
+        if (!yakin) return;
+        try {
+          const res = await fetch(`/api/tugas/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.pesan || 'Gagal menghapus data.');
+          }
+          tampilkanPesan(data.pesan || 'Jadwal dihapus.', 'sukses');
+          if (Number(inputTugasId.value) === id) {
+            resetFormTugas();
+          }
+          await muatTugas();
+        } catch (err) {
+          tampilkanPesan(err.message, 'galat');
+        }
+      }
+    });
+
+    inputCaption.addEventListener('input', perbaruiHitunganCaption);
+    tombolBatal.addEventListener('click', resetFormTugas);
+    filterStatus.addEventListener('change', () => muatTugas().catch((e) => tampilkanPesan(e.message, 'galat')));
+    filterKampanye.addEventListener('change', () => muatTugas().catch((e) => tampilkanPesan(e.message, 'galat')));
+    tombolMuatUlang.addEventListener('click', () => {
+      Promise.all([muatKampanye(), muatTugas()]).catch((e) => tampilkanPesan(e.message, 'galat'));
+    });
+
+    (async () => {
+      try {
+        await muatKampanye();
+        await muatTugas();
+      } catch (err) {
+        tampilkanPesan(err.message, 'galat');
+      }
+    })();
+  </script>
+</body>
+</html>
